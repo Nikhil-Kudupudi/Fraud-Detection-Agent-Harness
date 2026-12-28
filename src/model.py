@@ -30,10 +30,15 @@ class ModelClient:
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        self.chat_history = []
 
     def __repr__(self) -> str:
         """Dunder for debugging: shows the model id, never the key."""
         return f"ModelClient(model={self.settings.model!r})"
+    
+    
+        
+
     
     @cached_property
     def _llm(self):
@@ -47,17 +52,27 @@ class ModelClient:
             model_provider="openrouter",
             api_key=self.settings.api_key,
         )
+        
 
     def ask(self, prompt: str) -> str:
         """Send one prompt and return the answer as plain text."""
-        return self._llm.invoke(prompt).text
+        self.chat_history.append({"role": "user", "content": prompt})
+        print(f"--- sent ({len(self.chat_history)} messages) ---")
+        for message in self.chat_history:
+            print(f"{message['role']}: {message['content']}")
+        response= self._llm.invoke(self.chat_history).text
+        print(f"--- answer ---\n{response}\n")
+       
+        self.chat_history.append({"role": "assistant", "content": response})
+        return response
 
 
 def main() -> None:
-    """Smoke test: load settings, ask one question, print the answer."""
+    """Smoke test: ask two questions to show the history being resent."""
     client = ModelClient(Settings.from_env())
     print(client)
-    print(client.ask(DEFAULT_PROMPT))
+    client.ask(DEFAULT_PROMPT)
+    client.ask("Which of those should I learn first?")
 
 
 if __name__ == "__main__":
