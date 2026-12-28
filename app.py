@@ -16,10 +16,17 @@ from src.config import Settings
 from src.model import ModelClient
 
 st.title("Chat model")
-
+messages = st.session_state.setdefault("messages", [])
 # shortcut: one question at a time, no history; add st.session_state when follow-ups are needed
 if question := st.chat_input("Ask a question"):
-    st.chat_message("user").write(question)
+  
+    st.chat_message("user").markdown(question)
     with st.spinner("Thinking..."):
-        answer = ModelClient(Settings.from_env()).ask(question)
-    st.chat_message("assistant").write(answer)
+        model = ModelClient(Settings.from_env())
+        answer = model.ask(question)
+
+    st.chat_message("assistant").markdown(answer)
+    messages +=[
+            {"role": "user", "content": question},
+            {"role": "assistant", "content": answer}
+        ]

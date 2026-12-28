@@ -34,7 +34,7 @@ class ModelClient:
     def __repr__(self) -> str:
         """Dunder for debugging: shows the model id, never the key."""
         return f"ModelClient(model={self.settings.model!r})"
-
+    
     @cached_property
     def _llm(self):
         """The LangChain model, built on first use and then cached.
