@@ -16,7 +16,7 @@ from functools import cached_property
 
 from langchain.chat_models import init_chat_model
 
-from config import Settings
+from src.config import Settings
 
 DEFAULT_PROMPT = "Which skills are more preferred in the AI era?"
 

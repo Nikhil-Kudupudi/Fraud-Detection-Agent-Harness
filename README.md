@@ -39,6 +39,7 @@ Model: `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`. The call succeeded.
 | Path | Purpose |
 | --- | --- |
 | `src/model.py` | model call check |
+| `app.py` | browser page: one question, one response |
 | `docs/architecture.md` | design, updated each step |
 | `pyproject.toml`, `uv.lock` | dependencies |
 
