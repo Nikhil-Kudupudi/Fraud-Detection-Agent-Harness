@@ -16,12 +16,13 @@ What was done:
 
 ```bash
 uv sync
-cp .env.example .env    # fill in your key and model id
+cp .env.example .env    # for a real model: MODEL_PROVIDER=openrouter, plus your key and model id
 uv run python -m src.model
 ```
 
 | `.env` key | Meaning |
 | --- | --- |
+| `MODEL_PROVIDER` | `fake` (default, no network) or `openrouter` |
 | `OPENROUTER_API_KEY` | your OpenRouter key (never commit) |
 | `MODEL` | OpenRouter model id |
 
@@ -39,7 +40,7 @@ Model: `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`. The call succeeded.
 | Path | Purpose |
 | --- | --- |
 | `src/model.py` | model call check |
-| `app.py` | browser page: one question, one response |
+| `app.py` | browser page: chat that keeps the history for the browser session |
 | `docs/architecture.md` | design, updated each step |
 | `pyproject.toml`, `uv.lock` | dependencies |
 

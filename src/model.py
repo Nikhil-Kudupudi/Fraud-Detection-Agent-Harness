@@ -1,7 +1,7 @@
 """model.py - the chat model, behind one small class.
 
 Purpose:
-    Wrap the OpenRouter model so the rest of the code calls
+    Wrap the fake or OpenRouter model so the rest of the code calls
     `ModelClient.ask("question")` and gets text back. Nothing else
     needs to know about LangChain or OpenRouter.
 
@@ -17,6 +17,7 @@ from functools import cached_property
 from langchain.chat_models import init_chat_model
 
 from src.config import Settings
+from src.fake_model import FakeChatModel
 
 DEFAULT_PROMPT = "Which skills are more preferred in the AI era?"
 
@@ -47,9 +48,11 @@ class ModelClient:
         `cached_property` = a `@property` that runs once and remembers
         the result, so constructing a ModelClient costs nothing.
         """
+        if self.settings.provider == "fake":
+            return FakeChatModel()
         return init_chat_model(
             model=self.settings.model,
-            model_provider="openrouter",
+            model_provider=self.settings.provider,
             api_key=self.settings.api_key,
         )
         
