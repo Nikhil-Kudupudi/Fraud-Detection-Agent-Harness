@@ -1,7 +1,7 @@
-"""app.py - a one-question chat page for the model.
+"""app.py - a chat page for the model.
 
 Purpose:
-    Type a question, see the model's response in the browser.
+    Chat with the model in the browser; follow-up questions keep the history.
 
 Contents:
     A Streamlit script. Streamlit reruns it from the top on every input.
@@ -16,17 +16,16 @@ from src.config import Settings
 from src.model import ModelClient
 
 st.title("Chat model")
-messages = st.session_state.setdefault("messages", [])
-# shortcut: one question at a time, no history; add st.session_state when follow-ups are needed
+# session_state survives reruns, so the client and its chat_history live as long as the browser tab
+if "model" not in st.session_state:
+    st.session_state.model = ModelClient(Settings.from_env())
+model = st.session_state.model
+
+for message in model.chat_history:
+    st.chat_message(message["role"]).markdown(message["content"])
+
 if question := st.chat_input("Ask a question"):
-  
     st.chat_message("user").markdown(question)
     with st.spinner("Thinking..."):
-        model = ModelClient(Settings.from_env())
         answer = model.ask(question)
-
     st.chat_message("assistant").markdown(answer)
-    messages +=[
-            {"role": "user", "content": question},
-            {"role": "assistant", "content": answer}
-        ]
