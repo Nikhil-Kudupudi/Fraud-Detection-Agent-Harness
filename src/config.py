@@ -43,12 +43,14 @@ class Settings:
     model: str = ""
     api_key: str = field(default="", repr=False)
     provider: str = "fake"
+    # No type hint: an annotated name would become a dataclass field.
+    VALID_PROVIDERS = ("openrouter", "fake")
 
     def __post_init__(self) -> None:
         """Runs right after `__init__`: validate the values."""
         if self.provider == "fake":
             return
-        if self.provider != "openrouter":
+        if self.provider not in self.VALID_PROVIDERS:
             raise ConfigError("MODEL_PROVIDER must be 'fake' or 'openrouter'")
         if not self.model:
             raise ConfigError("MODEL is missing in .env")
