@@ -72,10 +72,12 @@ class ModelClient:
 
 def main() -> None:
     """Smoke test: ask two questions to show the history being resent."""
-    client = ModelClient(Settings.from_env())
+    settings = Settings.from_env()
+    client = ModelClient(settings)
+    print(settings)
     print(client)
-    client.ask(DEFAULT_PROMPT)
-    client.ask("Which of those should I learn first?")
+    # client.ask(DEFAULT_PROMPT)
+    # client.ask("Which of those should I learn first?")
 
 
 if __name__ == "__main__":

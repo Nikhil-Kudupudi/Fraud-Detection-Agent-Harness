@@ -45,6 +45,15 @@ class Settings:
     provider: str = "fake"
     # No type hint: an annotated name would become a dataclass field.
     VALID_PROVIDERS = ("openrouter", "fake")
+    def __repr__(self) -> str:
+        return f"Settings(provider={self.provider!r}, model={self.model!r})"
+
+    def __str__(self) -> str:
+        return (
+            f"Model provider: {self.provider}\n"
+            f"Model name: {self.model}\n"
+            f"API key: ****-hidden"
+        )
 
     def __post_init__(self) -> None:
         """Runs right after `__init__`: validate the values."""
