@@ -31,5 +31,10 @@ def test_wrong_provider_raises():
 
 def test_fake_model_config():
     settings = Settings(provider="fake")  # must not raise without a key or model
-    
+
     assert settings.provider == "fake"
+
+
+def test_missing_provider_raises():
+    with pytest.raises(ConfigError, match="No model configured"):
+        Settings()

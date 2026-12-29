@@ -1,83 +1,75 @@
-"""model.py - the chat model, behind one small class.
+"""model.py - build the chat model and ask it questions.
 
 Purpose:
-    Wrap the fake or OpenRouter model so the rest of the code calls
-    `ModelClient.ask("question")` and gets text back. Nothing else
-    needs to know about LangChain or OpenRouter.
+    The one place that turns `Settings` into a LangChain model. The chat
+    page and the agent both use it.
 
 Contents:
-    ModelClient - builds the model lazily and answers prompts.
+    get_model - the fake or OpenRouter model for the settings.
+    ask       - send a question with its history, get text back.
 
 Run it:
     uv run python -m src.model
 """
 
-from functools import cached_property
+import sys
 
 from langchain.chat_models import init_chat_model
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
-from src.config import Settings
-from src.fake_model import FakeChatModel
-
-DEFAULT_PROMPT = "Which skills are more preferred in the AI era?"
+from src.config import ConfigError, Settings
 
 
-class ModelClient:
-    """Ask a question, get text back.
+def get_model(settings: Settings) -> BaseChatModel:
+    """Build the chat model.
 
     Args:
-        settings: validated settings (model id and API key).
+        settings: validated settings.
+
+    Returns:
+        A model that always says "fake response" for provider "fake",
+        otherwise the configured provider's model.
     """
+    if settings.provider == "fake":
+        return FakeListChatModel(responses=["fake response"])
+    return init_chat_model(
+        model=settings.model,
+        model_provider=settings.provider,
+        api_key=settings.api_key,
+    )
 
-    def __init__(self, settings: Settings) -> None:
-        self.settings = settings
-        self.chat_history = []
 
-    def __repr__(self) -> str:
-        """Dunder for debugging: shows the model id, never the key."""
-        return f"ModelClient(model={self.settings.model!r})"
-    
-    
-        
+def ask(model: BaseChatModel, history: list[dict[str, str]], prompt: str) -> str:
+    """Send one prompt, with everything said before it.
 
-    
-    @cached_property
-    def _llm(self):
-        """The LangChain model, built on first use and then cached.
+    Args:
+        model: the chat model.
+        history: past messages; the question and answer are appended to it.
+        prompt: the new question.
 
-        `cached_property` = a `@property` that runs once and remembers
-        the result, so constructing a ModelClient costs nothing.
-        """
-        if self.settings.provider == "fake":
-            return FakeChatModel()
-        return init_chat_model(
-            model=self.settings.model,
-            model_provider=self.settings.provider,
-            api_key=self.settings.api_key,
-        )
-        
-
-    def ask(self, prompt: str) -> str:
-        """Send one prompt and return the answer as plain text."""
-        self.chat_history.append({"role": "user", "content": prompt})
-        print(f"--- sent ({len(self.chat_history)} messages) ---")
-        for message in self.chat_history:
-            print(f"{message['role']}: {message['content']}")
-        response= self._llm.invoke(self.chat_history).text
-        print(f"--- answer ---\n{response}\n")
-       
-        self.chat_history.append({"role": "assistant", "content": response})
-        return response
+    Returns:
+        The answer as plain text.
+    """
+    history.append({"role": "user", "content": prompt})
+    print(f"--- sent ({len(history)} messages) ---")
+    for message in history:
+        print(f"{message['role']}: {message['content']}")
+    answer = model.invoke(history).text
+    print(f"--- answer ---\n{answer}\n")
+    history.append({"role": "assistant", "content": answer})
+    return answer
 
 
 def main() -> None:
     """Smoke test: ask two questions to show the history being resent."""
-    settings = Settings.from_env()
-    client = ModelClient(settings)
-    print(settings)
-    print(client)
-    # client.ask(DEFAULT_PROMPT)
-    # client.ask("Which of those should I learn first?")
+    try:
+        model = get_model(Settings.from_env())
+    except ConfigError as error:
+        sys.exit(str(error))
+    history: list[dict[str, str]] = []
+    ask(model, history, "Which skills are more preferred in the AI era?")
+    ask(model, history, "Which of those should I learn first?")
 
 
 if __name__ == "__main__":
