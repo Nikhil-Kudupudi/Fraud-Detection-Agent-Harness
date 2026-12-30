@@ -6,33 +6,40 @@ Purpose:
 
 Contents:
     A Streamlit script. Streamlit reruns it from the top on every input,
-    so anything that must survive (the ModelClient and its history)
-    lives in `st.session_state`.
+    so anything that must survive (the model and the chat history) lives
+    in `st.session_state`.
 
 Run it:
     uv run streamlit run app.py
 """
 
 import streamlit as st
+from langchain_core.messages import BaseMessage
 
-from src.config import Settings
-from src.model import ModelClient
+# Same import names as inside src/, so `except ConfigError` catches what
+# get_model raises.
+from config import ConfigError
+from model import ask, get_model
 
 st.title("Chat model")
 
-# Build the client once per browser session, not once per rerun.
-# (`setdefault` would build a new one on every rerun, so check the key.)
-if "client" not in st.session_state:
-    st.session_state["client"] = ModelClient(Settings.from_env())
-client: ModelClient = st.session_state["client"]
+# Build the model once per browser session, not once per rerun.
+if "model" not in st.session_state:
+    try:
+        st.session_state["model"] = get_model()
+    except ConfigError as error:
+        st.error(str(error))
+        st.stop()
+    st.session_state["history"] = []
+history: list[BaseMessage] = st.session_state["history"]
 
-# Redraw the past conversation. The client's history is the single source
-# of truth, so the page and the model can never disagree.
-for message in client.chat_history:
-    st.chat_message(message["role"]).markdown(message["content"])
+# Redraw the past conversation. This list is also what the model receives,
+# so the page and the model can never disagree.
+for message in history:
+    st.chat_message(message.type).markdown(message.content)
 
 if question := st.chat_input("Ask a question"):
     st.chat_message("user").markdown(question)
     with st.spinner("Thinking..."):
-        answer = client.ask(question)
-    st.chat_message("assistant").markdown(answer)
+        answer = ask(st.session_state["model"], history, question)
+    st.chat_message("assistant").markdown(answer.content)

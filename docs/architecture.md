@@ -2,20 +2,24 @@
 
 Only what is built is drawn here. Each step adds a box.
 
-## Step 00-setup
+## Step 01 (so far)
 
 ```mermaid
 flowchart LR
     E[".env<br/>provider, key, model id"] --> S["config.py<br/>Settings"]
-    S --> C["model.py<br/>ModelClient + chat_history"]
+    S --> C["model.py<br/>get_model + ask"]
     UI["app.py (Streamlit)<br/>or python -m src.model"] --> C
-    C -->|provider = fake| F["fake_model.py<br/>fixed answer"]
+    A["agent.py<br/>refuses fake"] --> C
+    A --> TL["tools.py<br/>search placeholder"]
+    U["user_context.py"] --> A
+    C -->|provider = fake| F["LangChain fake model<br/>fixed answer"]
     C -->|provider = openrouter| O["OpenRouter<br/>via LangChain"]
     T["tests/ (pytest)"] -.-> S
-    T -.-> F
+    T -.-> C
+    T -.-> A
 ```
 
-Every question sends the full `chat_history` to the model. The model keeps nothing between calls.
+Every chat question sends the full history to the model. The model keeps nothing between calls.
 
 ## Planned (not built)
 
