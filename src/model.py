@@ -16,12 +16,12 @@ import sys
 
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.language_models.fake_chat_models import FakeListChatModel
+from langchain_core.language_models.fake_chat_models import FakeChatModel
+from langchain.messages import AIMessage, HumanMessage, SystemMessage
+from src.config import ConfigError, settings
 
-from src.config import ConfigError, Settings
 
-
-def get_model(settings: Settings) -> BaseChatModel:
+def get_model(model_name: str | None = None) -> BaseChatModel:
     """Build the chat model.
 
     Args:
@@ -31,12 +31,14 @@ def get_model(settings: Settings) -> BaseChatModel:
         A model that always says "fake response" for provider "fake",
         otherwise the configured provider's model.
     """
-    if settings.provider == "fake":
-        return FakeListChatModel(responses=["fake response"])
+    model_name = model_name or settings().model
+    if model_name == "fake":
+        return FakeChatModel()
     return init_chat_model(
-        model=settings.model,
-        model_provider=settings.provider,
-        api_key=settings.api_key,
+        model=model_name,
+        model_provider=settings().provider,
+        api_key=settings().api_key,
+        max_retries=2,
     )
 
 
@@ -51,25 +53,32 @@ def ask(model: BaseChatModel, history: list[dict[str, str]], prompt: str) -> str
     Returns:
         The answer as plain text.
     """
-    history.append({"role": "user", "content": prompt})
-    print(f"--- sent ({len(history)} messages) ---")
-    for message in history:
-        print(f"{message['role']}: {message['content']}")
-    answer = model.invoke(history).text
-    print(f"--- answer ---\n{answer}\n")
-    history.append({"role": "assistant", "content": answer})
-    return answer
+    history.append(HumanMessage(prompt))
+    response = model.invoke(history)
+    history.append(response)
+    return response
 
 
 def main() -> None:
     """Smoke test: ask two questions to show the history being resent."""
     try:
-        model = get_model(Settings.from_env())
+        model = get_model()
+        history = [
+            SystemMessage(
+                "You are helpful assistant that answers user questions in simple way"
+            ),
+            HumanMessage("What is my name?"),
+            AIMessage(
+                content="I dont know your name, but i can remember once you tell"
+            ),
+            HumanMessage("My name is Nikhil"),
+            AIMessage("I will remember your name is Nikhil"),
+        ]
+        response = ask(model, history, prompt="What is my name?")
+        print(response.content)
+        print("*" * 20)
     except ConfigError as error:
         sys.exit(str(error))
-    history: list[dict[str, str]] = []
-    ask(model, history, "Which skills are more preferred in the AI era?")
-    ask(model, history, "Which of those should I learn first?")
 
 
 if __name__ == "__main__":

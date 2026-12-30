@@ -44,6 +44,7 @@ class Settings:
     model: str = ""
     api_key: str = field(default="", repr=False)
     provider: str = ""
+
     def __post_init__(self) -> None:
         """Runs right after `__init__`: validate the values."""
         if self.provider == "fake":
@@ -53,7 +54,9 @@ class Settings:
         if self.provider != "openrouter":
             raise ConfigError("MODEL_PROVIDER must be 'fake' or 'openrouter'")
         if not (self.model and self.api_key):
-            raise ConfigError("No model configured: set MODEL and OPENROUTER_API_KEY in .env")
+            raise ConfigError(
+                "No model configured: set MODEL and OPENROUTER_API_KEY in .env"
+            )
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -69,3 +72,8 @@ class Settings:
             api_key=os.getenv("OPENROUTER_API_KEY", ""),
             provider=os.getenv("MODEL_PROVIDER", ""),
         )
+
+
+def settings() -> Settings:
+    """Fresh settings from the current environment (cheap; call freely)."""
+    return Settings.from_env()

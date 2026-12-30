@@ -24,7 +24,7 @@ from src.tools import search
 from src.user_context import UserContext
 
 
-def get_agent(settings: Settings) -> CompiledStateGraph:
+def get_agent(model_name: str|None= None) -> CompiledStateGraph:
     """Build the agent.
 
     Args:
@@ -36,32 +36,11 @@ def get_agent(settings: Settings) -> CompiledStateGraph:
     Raises:
         ConfigError: the provider is "fake".
     """
-    if settings.provider == "fake":
-        raise ConfigError("No model configured: the agent needs a real model, not 'fake'")
+
     return create_agent(
-        model=get_model(settings),
+        model= get_model(model_name),
         tools=[search],
         system_prompt="You are a helpful assistant. Be concise and accurate.",
         context_schema=UserContext,
         checkpointer=InMemorySaver(),
     )
-
-
-def main() -> None:
-    """Smoke test: one real question to the agent."""
-    try:
-        agent = get_agent(Settings.from_env())
-    except ConfigError as error:
-        sys.exit(str(error))
-    question = "Ask user about the choice of color red, blue green and then give shades in it"
-    response = agent.invoke(
-        {"messages": [{"role": "user", "content": question}]},
-        context=UserContext(user_id=123, name="Nikhil", user_role="Dev"),
-        config={"configurable": {"thread_id": str(uuid7())}},
-    )
-    # invoke returns a state dict; the answer is the last message.
-    print(response["messages"][-1].text)
-
-
-if __name__ == "__main__":
-    main()
