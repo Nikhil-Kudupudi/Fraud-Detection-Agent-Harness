@@ -21,13 +21,16 @@ def test_missing_model_raises():
 
 
 def test_repr_hides_the_key():
-    settings = Settings(provider="openrouter", model="some/model", api_key="sk-or-abcdefgh1234")
+    settings = Settings(
+        provider="openrouter", model="some/model", api_key="sk-or-abcdefgh1234"
+    )
     assert "abcdefgh1234" not in repr(settings)
 
 
 def test_wrong_provider_raises():
     with pytest.raises(ConfigError, match="MODEL_PROVIDER"):
         Settings(provider="dsf", model="some/model", api_key="sk-or-abcdefgh1234")
+
 
 def test_fake_model_config():
     settings = Settings(provider="fake")  # must not raise without a key or model

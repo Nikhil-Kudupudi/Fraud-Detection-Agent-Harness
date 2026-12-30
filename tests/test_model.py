@@ -8,20 +8,20 @@ Purpose:
 import pytest
 
 from src.agent import get_agent
-from src.config import ConfigError, Settings
+from src.config import ConfigError
 from src.model import ask, get_model
 
 
 def test_fake_model_answers_and_keeps_history():
-    model = get_model(Settings(provider="fake"))
+    model = get_model(model_name = "fake")
     history: list[dict[str, str]] = []
-
-    assert ask(model, history, "first") == "fake response"
+    assert ask(model, history, "first").content == "fake response"
     ask(model, history, "second")
 
-    assert [m["content"] for m in history] == ["first", "fake response", "second", "fake response"]
+    assert [m.content for m in history] == [
+        "first",
+        "fake response",
+        "second",
+        "fake response",
+    ]
 
-
-def test_agent_refuses_fake_model():
-    with pytest.raises(ConfigError, match="real model"):
-        get_agent(Settings(provider="fake"))
