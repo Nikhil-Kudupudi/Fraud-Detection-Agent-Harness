@@ -1,0 +1,46 @@
+{
+  "content": "Sure — here's a short one: a day on Venus is longer than a year on Venus. 🌟",
+  "additional_kwargs": {
+    "reasoning_content": "The user is asking for something short. This is a very vague request. They just want me to tell them something short. I should probably pick a short, interesting, factual tidbit or something concise. Let me think about what would be appropriate.\n\nSince they said \"something short\", I should give a brief, interesting fact. Let me search or just use my knowledge. I could just answer directly with a short interesting fact.\n\nLet me think of something short: \"Octopuses have three hearts.\" That's short and interesting. Or something about the universe.\n\nI don't need to search necessarily. Let me just provide a short fact. But maybe I should search to be helpful? The request is vague. I'll just give a concise answer with a short fun fact.\n\nActually, the instruction says \"Be concise and accurate answer what yo know from converstation\" — so just answer. I'll give a short fact.\n\nLet me pick: \"A day on Venus is longer than a year on Venus.\" That's a nice short fact. Or \"Bananas are berries, but strawberries aren't.\"\n\nI'll respond with a short, interesting fact, keeping it brief.",
+    "reasoning_details": [
+      {
+        "type": "reasoning.text",
+        "format": "unknown",
+        "index": 0,
+        "text": "The user is asking for something short. This is a very vague request. They just want me to tell them something short. I should probably pick a short, interesting, factual tidbit or something concise. Let me think about what would be appropriate.\n\nSince they said \"something short\", I should give a brief, interesting fact. Let me search or just use my knowledge. I could just answer directly with a short interesting fact.\n\nLet me think of something short: \"Octopuses have three hearts.\" That's short and interesting. Or something about the universe.\n\nI don't need to search necessarily. Let me just provide a short fact. But maybe I should search to be helpful? The request is vague. I'll just give a concise answer with a short fun fact.\n\nActually, the instruction says \"Be concise and accurate answer what yo know from converstation\" — so just answer. I'll give a short fact.\n\nLet me pick: \"A day on Venus is longer than a year on Venus.\" That's a nice short fact. Or \"Bananas are berries, but strawberries aren't.\"\n\nI'll respond with a short, interesting fact, keeping it brief."
+      }
+    ]
+  },
+  "response_metadata": {
+    "model_name": "recursive/flint-v1.1:free",
+    "id": "gen-1798665078-HXZIMYw9ASD7gSN9N2uV",
+    "created": 1798665078,
+    "object": "chat.completion",
+    "finish_reason": "stop",
+    "logprobs": null,
+    "model_provider": "openrouter",
+    "cost": 0.0,
+    "cost_details": {
+      "upstream_inference_completions_cost": 0.0,
+      "upstream_inference_prompt_cost": 0.0,
+      "upstream_inference_cost": 0.0
+    }
+  },
+  "type": "ai",
+  "name": null,
+  "id": "lc_run--01a2c8cb-0596-72ba-a22d-ef4db48287b1-0",
+  "tool_calls": [],
+  "invalid_tool_calls": [],
+  "usage_metadata": {
+    "input_tokens": 143,
+    "output_tokens": 254,
+    "total_tokens": 397,
+    "input_token_details": {
+      "cache_read": 0,
+      "cache_creation": 0
+    },
+    "output_token_details": {
+      "reasoning": 0
+    }
+  }
+}

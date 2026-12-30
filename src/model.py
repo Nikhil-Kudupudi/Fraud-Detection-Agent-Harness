@@ -15,24 +15,30 @@ Run it:
 import sys
 
 from langchain.chat_models import init_chat_model
+from langchain.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.language_models.fake_chat_models import FakeChatModel
-from langchain.messages import AIMessage, HumanMessage, SystemMessage
-from src.config import ConfigError, settings
+
+from config import ConfigError, settings
 
 
 def get_model(model_name: str | None = None) -> BaseChatModel:
     """Build the chat model.
 
     Args:
-        settings: validated settings.
+        model_name: model id to use. None means the `MODEL` setting.
+            "fake", or provider "fake", gives a model that always answers
+        "fake response".
 
     Returns:
-        A model that always says "fake response" for provider "fake",
-        otherwise the configured provider's model.
+        The fake model, or a model from the configured provider.
+
+    Raises:
+        ConfigError: the settings in `.env` are invalid (not read for "fake"
+            passed as `model_name`).
     """
     model_name = model_name or settings().model
-    if model_name == "fake":
+    if model_name == "fake" or settings().provider == "fake":
         return FakeChatModel()
     return init_chat_model(
         model=model_name,
@@ -51,7 +57,7 @@ def ask(model: BaseChatModel, history: list[dict[str, str]], prompt: str) -> str
         prompt: the new question.
 
     Returns:
-        The answer as plain text.
+        The model's reply message; its text is in `.content`.
     """
     history.append(HumanMessage(prompt))
     response = model.invoke(history)
@@ -60,7 +66,14 @@ def ask(model: BaseChatModel, history: list[dict[str, str]], prompt: str) -> str
 
 
 def main() -> None:
-    """Smoke test: ask two questions to show the history being resent."""
+    """Smoke test: ask one question that needs the earlier history.
+
+    Returns:
+        None. The answer is printed.
+
+    Raises:
+        SystemExit: the settings in `.env` are invalid.
+    """
     try:
         model = get_model()
         history = [

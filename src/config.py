@@ -9,7 +9,7 @@ Contents:
     Settings    - frozen dataclass holding the settings.
 
 Used by:
-    src/model.py, src/agent.py, app.py
+    src/model.py, app.py, tests/test_config.py
 """
 
 import os
@@ -46,7 +46,12 @@ class Settings:
     provider: str = ""
 
     def __post_init__(self) -> None:
-        """Runs right after `__init__`: validate the values."""
+        """Validate the values; runs right after `__init__`.
+
+        Raises:
+            ConfigError: the provider is missing or unknown, or "openrouter" lacks
+                a model or an API key.
+        """
         if self.provider == "fake":
             return
         if not self.provider:
@@ -65,6 +70,12 @@ class Settings:
         A classmethod is an alternative constructor: `Settings.from_env()`
         reads the environment, while `Settings(model=..., api_key=...)` is
         still available for tests.
+
+        Returns:
+            The validated settings.
+
+        Raises:
+            ConfigError: a value is missing or not allowed.
         """
         load_dotenv(ROOT_PATH / ".env")
         return cls(
@@ -75,5 +86,12 @@ class Settings:
 
 
 def settings() -> Settings:
-    """Fresh settings from the current environment (cheap; call freely)."""
+    """Read fresh settings from the current environment (cheap; call freely).
+
+    Returns:
+        The validated settings.
+
+    Raises:
+        ConfigError: a value is missing or not allowed.
+    """
     return Settings.from_env()

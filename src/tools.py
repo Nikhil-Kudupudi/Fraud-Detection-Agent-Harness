@@ -13,7 +13,17 @@ Used by:
 from langchain.tools import tool
 
 
-@tool
+@tool(description="Search for information.")
 def search(query: str) -> str:
-    """Search for information."""
+    """Search for information (placeholder: searches nothing yet).
+
+    `description=` above is what the model reads, so this docstring can be
+    written for developers without changing the prompt.
+
+    Args:
+        query: what to look for.
+
+    Returns:
+        A line echoing the query.
+    """
     return f"Results for: {query}"

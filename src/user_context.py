@@ -4,7 +4,8 @@ Purpose:
     Data passed to the agent with each run, not stored in the chat.
 
 Contents:
-    UserContext - the asking user's id, name and role.
+    UserContext  - the asking user's id, name and role.
+    default_user - a fixed user, until real users are passed in.
 
 Used by:
     src/agent.py
@@ -26,3 +27,6 @@ class UserContext:
     user_id: int
     name: str
     user_role: str
+
+
+default_user = UserContext(user_id=231, name="Nikhil", user_role="Developer")

@@ -14,29 +14,32 @@ Run it:
 """
 
 import streamlit as st
+from langchain_core.messages import BaseMessage
 
-from src.config import ConfigError, Settings
-from src.model import ask, get_model
+# Same import names as inside src/, so `except ConfigError` catches what
+# get_model raises.
+from config import ConfigError
+from model import ask, get_model
 
 st.title("Chat model")
 
 # Build the model once per browser session, not once per rerun.
 if "model" not in st.session_state:
     try:
-        st.session_state["model"] = get_model(Settings.from_env())
+        st.session_state["model"] = get_model()
     except ConfigError as error:
         st.error(str(error))
         st.stop()
     st.session_state["history"] = []
-history: list[dict[str, str]] = st.session_state["history"]
+history: list[BaseMessage] = st.session_state["history"]
 
 # Redraw the past conversation. This list is also what the model receives,
 # so the page and the model can never disagree.
 for message in history:
-    st.chat_message(message["role"]).markdown(message["content"])
+    st.chat_message(message.type).markdown(message.content)
 
 if question := st.chat_input("Ask a question"):
     st.chat_message("user").markdown(question)
     with st.spinner("Thinking..."):
         answer = ask(st.session_state["model"], history, question)
-    st.chat_message("assistant").markdown(answer)
+    st.chat_message("assistant").markdown(answer.content)
